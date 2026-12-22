@@ -1,0 +1,29 @@
+{{define "content"}}
+<section class="card"><h1>{{.D.Title}}</h1>
+<form method="post" action="{{.D.Action}}">{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">
+{{input .D.F "sku" "SKU" "text" "required" "maxlength=30"}}
+{{input .D.F "name" "Name" "text" "required" "maxlength=120"}}
+{{input .D.F "net_grams" "Net content of one unit, g" "number" "required" "min=0.001" "step=any"}}
+{{input .D.F "annual_units" "Units per year" "number" "min=0"}}
+</div>
+<h2>Case</h2><div class="form-grid">
+{{input .D.F "units_per_case" "Units per case" "number" "required" "min=1"}}
+{{input .D.F "case_length" "Outside length, mm" "number" "required" "min=1" "step=any"}}
+{{input .D.F "case_width" "Outside width, mm" "number" "required" "min=1" "step=any"}}
+{{input .D.F "case_height" "Outside height, mm" "number" "required" "min=1" "step=any"}}
+</div>
+<h2>Pallet</h2><div class="form-grid">
+{{input .D.F "cases_per_layer" "Cases per layer" "number" "required" "min=1"}}
+{{input .D.F "layers" "Layers" "number" "required" "min=1"}}
+{{input .D.F "pallet_length" "Pallet length, mm" "number" "required" "min=100" "step=any"}}
+{{input .D.F "pallet_width" "Pallet width, mm" "number" "required" "min=100" "step=any"}}
+{{input .D.F "pallet_height" "Empty pallet height, mm" "number" "min=0" "step=any"}}
+{{input .D.F "pallet_kg" "Empty pallet weight, kg" "number" "min=0" "step=any"}}
+{{input .D.F "max_height" "Loaded height limit, mm (0 = none)" "number" "min=0" "step=any"}}
+{{input .D.F "max_kg" "Loaded weight limit, kg (0 = none)" "number" "min=0" "step=any"}}
+</div>
+{{if not .D.New}}{{checkbox .D.F "active" "In use"}}{{end}}
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div>
+</form></section>
+{{end}}

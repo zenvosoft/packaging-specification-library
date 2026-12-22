@@ -1,0 +1,27 @@
+{{define "content"}}{{$v := .D}}
+<div class="page-head"><h1>{{$v.Label}} {{badge $v.StatusKind $v.StatusText}}</h1><div class="actions">
+  {{if and $v.Active $v.Current.ID (can $ "operator")}}<a class="button" href="/components/{{$v.ID}}/check">Check a lot</a>{{end}}
+  {{if can $ "operator"}}<a class="button ghost" href="/components/{{$v.ID}}/edit">Edit</a>{{end}}
+</div></div>
+<section class="card"><dl class="facts">
+  <dt>Level</dt><dd>{{$v.LevelName}}</dd>
+  <dt>Kind</dt><dd>{{$v.KindName}}</dd>
+  <dt>Owner</dt><dd>{{if $v.Owner}}{{$v.Owner}}{{else}}Not set{{end}}</dd>
+  <dt>In force</dt><dd>{{if $v.Current.ID}}<a href="/specs/{{$v.Current.ID}}">{{$v.Current.Rev}}</a> since {{date $v.Current.EffectiveFrom}}, {{printf "%.3f" $v.Current.Weight}} g per piece{{else}}No revision yet{{end}}</dd>
+</dl></section>
+<h2>Revisions</h2>
+{{template "spectable" $v.Specs}}
+{{if and $v.Active (not $v.Open.ID) (can $ "operator")}}<section class="card"><h2>Change this component</h2>
+<form class="inline" method="post" action="/components/{{$v.ID}}/revise">{{csrf $}}<div class="field grow"><label for="change">What changes, and why</label><input id="change" name="change" required maxlength="500"></div><button type="submit">Open a new revision</button></form>
+<p class="hint">The new revision starts as a copy of the newest approved one.</p></section>{{end}}
+<div class="page-head"><h2>Suppliers</h2>{{if and $v.Active (can $ "operator")}}<a class="button ghost" href="/components/{{$v.ID}}/suppliers/new">Add supplier</a>{{end}}</div>
+{{template "sourcetable" $v.Supply}}
+<h2>Used in pack formats</h2>
+<div class="table-wrap"><table><thead><tr><th>Pack format</th><th>Name</th><th class="num">Quantity</th><th>Status</th></tr></thead>
+<tbody>{{range $v.Uses}}<tr><td><a href="/formats/{{.Format.ID}}">{{.Format.SKU}}</a></td><td>{{.Format.Name}}</td><td class="num">{{num .Line.Qty}} per {{.Line.Per}}</td><td>{{if .Format.Active}}{{badge "good" "In use"}}{{else}}{{badge "muted" "Not in use"}}{{end}}</td></tr>
+{{else}}<tr><td colspan="4" class="empty">Not used in a pack format.</td></tr>{{end}}</tbody></table></div>
+<h2>Lot checks</h2>
+{{template "checktable" $v.Checks}}
+{{pager $v.Pager}}
+{{template "history" $v.History}}
+{{end}}

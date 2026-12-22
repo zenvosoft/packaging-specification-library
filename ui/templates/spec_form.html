@@ -1,0 +1,13 @@
+{{define "content"}}
+<section class="card"><h1>{{.D.Spec.Component.Code}} {{.D.Spec.Rev}}: general part</h1>
+<form method="post" action="{{.D.Action}}">{{csrf $}}{{formerror .D.F}}
+{{input .D.F "change" "What changes, and why" "text" "required" "maxlength=500"}}
+<div class="form-grid">
+{{input .D.F "drawing" "Drawing number and issue" "text" "maxlength=120"}}
+{{input .D.F "storage" "Storage conditions" "text" "maxlength=200"}}
+{{input .D.F "shelf_months" "Shelf life in months (0 = none)" "number" "min=0" "max=600"}}
+</div>
+{{textarea .D.F "notes" "Notes for the supplier: print, winding, packing, marking" "maxlength=2000"}}
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div>
+</form></section>
+{{end}}

@@ -1,0 +1,22 @@
+{{define "content"}}{{$v := .D}}
+<div class="page-head"><h1>Lot {{$v.Lot}} {{badge $v.ResultKind $v.ResultText}}</h1><div class="actions"><button class="ghost" type="button" data-print>Print</button></div></div>
+<section class="card"><dl class="facts">
+  <dt>Component</dt><dd><a href="/components/{{$v.ComponentID}}">{{$v.Component.Label}}</a></dd>
+  <dt>Checked against</dt><dd><a href="/specs/{{$v.SpecID}}">{{$v.Spec.Rev}}</a></dd>
+  <dt>Supplier</dt><dd><a href="/suppliers/{{$v.SupplierID}}">{{$v.Supplier.Name}}</a></dd>
+  <dt>Checked</dt><dd>{{datetime $v.CreatedAt}} by {{$v.By}}</dd>
+  {{if $v.Note}}<dt>Note</dt><dd>{{$v.Note}}</dd>{{end}}
+  {{if $v.DecidedBy}}<dt>Concession</dt><dd>{{$v.DecidedBy}}: {{$v.DecisionNote}}</dd>{{end}}
+</dl></section>
+<div class="table-wrap"><table>
+<thead><tr><th>Dimension</th><th class="num">Lowest allowed</th><th class="num">Highest allowed</th><th>Unit</th><th>Values</th><th class="num">Smallest</th><th class="num">Mean</th><th class="num">Largest</th><th>Result</th></tr></thead>
+<tbody>{{range $v.Readings}}{{$r := .}}<tr><td>{{.Name}}{{if .Critical}} {{badge "warn" "Critical"}}{{end}}</td><td class="num">{{.Low}}</td><td class="num">{{.High}}</td><td>{{.Unit}}</td>
+<td>{{range .Values}}{{if $r.Within .}}{{.}}{{else}}<strong class="outside">{{.}}</strong>{{end}} {{end}}</td><td class="num">{{num .Min}}</td><td class="num">{{num .Mean}}</td><td class="num">{{num .Max}}</td>
+<td>{{if .Out}}{{badge "bad" (printf "%d out of tolerance" .Out)}}{{else}}{{badge "good" "Within"}}{{end}}</td></tr>{{end}}</tbody></table></div>
+{{if $v.Skipped}}<p class="hint">Not measured: {{range $i, $x := $v.Skipped}}{{if $i}}, {{end}}{{$x.Name}}{{end}}.</p>{{end}}
+{{if eq $v.Result "rejected"}}{{if $v.CriticalFail}}<p class="notice bad">A critical dimension is out of tolerance. This lot cannot be accepted by concession.</p>
+{{else if can $ "supervisor"}}<section class="card no-print"><h2>Accept by concession</h2>
+<form class="inline" method="post" action="/checks/{{$v.ID}}/concession" data-confirm="Accept this lot although it is out of tolerance?">{{csrf $}}<div class="field grow"><label for="reason">Why the lot can be used</label><input id="reason" name="reason" required maxlength="500"></div><button type="submit">Accept</button></form>
+<p class="hint">The person who measured the lot cannot decide on it.</p></section>{{end}}{{end}}
+{{template "history" $v.History}}
+{{end}}

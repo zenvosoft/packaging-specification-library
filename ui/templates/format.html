@@ -1,0 +1,39 @@
+{{define "content"}}{{$v := .D}}
+<div class="page-head"><h1>{{$v.Label}}{{if not $v.Active}} {{badge "muted" "Not in use"}}{{end}}</h1><div class="actions">
+  {{if can $ "operator"}}<a class="button ghost" href="/formats/{{$v.ID}}/edit">Edit</a>{{end}}<button class="ghost" type="button" data-print>Print</button>
+</div></div>
+{{range $v.Warnings}}<p class="notice">{{.}}</p>{{end}}
+<div class="stats">
+  <div class="stat"><strong>{{printf "%.2f" $v.UnitPack}} g</strong><span>packaging per unit, all levels</span></div>
+  <div class="stat"><strong>{{pct $v.Ratio}}</strong><span>packaging ÷ product ({{num $v.NetGrams}} g)</span></div>
+  <div class="stat"><strong>{{printf "%.2f" $v.CaseKg}} kg</strong><span>gross case, {{$v.UnitsPerCase}} units</span></div>
+  <div class="stat"><strong>{{printf "%.0f" $v.GrossKg}} kg</strong><span>loaded pallet, {{$v.UnitsPerPallet}} units</span></div>
+  <div class="stat"><strong>{{printf "%.0f" $v.AnnualKg}} kg</strong><span>packaging per year, {{$v.AnnualUnits}} units</span></div>
+</div>
+<h2>Components</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Component</th><th>Revision</th><th class="num">Quantity</th><th class="num">Weight of one</th><th class="num">Per unit</th><th>Supply</th>{{if and $v.Active (can $ "operator")}}<th></th>{{end}}</tr></thead>
+<tbody>{{range $v.Lines}}<tr><td><a href="/components/{{.ComponentID}}">{{.Component.Label}}</a></td><td>{{if .Component.Current.ID}}<a href="/specs/{{.Component.Current.ID}}">{{.Component.Current.Rev}}</a>{{else}}None{{end}}</td><td class="num">{{num .Qty}} per {{.Per}}</td><td class="num">{{printf "%.3f" .PerPiece}} g</td><td class="num">{{printf "%.3f" .PerUnit}} g</td><td>{{badge .Component.StatusKind .Component.StatusText}}</td>
+{{if and $v.Active (can $ "operator")}}<td><form method="post" action="/formats/{{$v.ID}}/lines/{{.ID}}/delete">{{csrf $}}<button class="ghost" type="submit">Remove</button></form></td>{{end}}</tr>
+{{else}}<tr><td colspan="7" class="empty">No components yet.</td></tr>{{end}}</tbody></table></div>
+<p class="hint">Per unit = quantity × weight of one, divided by the units in the case or on the pallet. Weights come from the revisions in force today.</p>
+{{if and $v.Active (can $ "operator")}}<section class="card no-print"><h2>Add or change a component</h2>
+<form class="inline" method="post" action="/formats/{{$v.ID}}/lines">{{csrf $}}
+<div class="field"><label for="component">Component code</label><input id="component" name="component" list="component-list" required maxlength="30" autocomplete="off"></div>
+{{input $v.F "qty" "Quantity" "number" "required" "min=0.0001" "step=any"}}
+{{choose $v.F "per" "Counted" $v.Per "required"}}
+<button type="submit">Save component</button></form>
+<datalist id="component-list">{{range $v.Components}}<option value="{{.Code}}">{{.Name}}</option>{{end}}</datalist></section>{{end}}
+<div class="grid two">
+<section class="card"><h2>Material in one unit</h2>{{bars $v.Points}}</section>
+<section class="card"><h2>Pallet</h2><dl class="facts">
+  <dt>Case outside</dt><dd>{{num $v.CaseLength}} × {{num $v.CaseWidth}} × {{num $v.CaseHeight}} mm</dd>
+  <dt>Pattern</dt><dd>{{$v.CasesPerLayer}} per layer × {{$v.Layers}} layers = {{$v.CasesPerPallet}} cases</dd>
+  <dt>Simple pattern holds</dt><dd>{{$v.GridFit}} per layer</dd>
+  <dt>Area used</dt><dd>{{pct $v.AreaUse}} of {{num $v.PalletLength}} × {{num $v.PalletWidth}} mm</dd>
+  <dt>Height</dt><dd>{{num $v.LoadHeight}} mm{{if $v.MaxHeight}}, limit {{num $v.MaxHeight}} mm{{end}}</dd>
+  <dt>Weight limit</dt><dd>{{if $v.MaxKg}}{{num $v.MaxKg}} kg{{else}}Not set{{end}}</dd>
+</dl><p class="hint">The simple pattern is one block, or two blocks with the cases turned in the second one.</p></section>
+</div>
+{{template "history" $v.History}}
+{{end}}

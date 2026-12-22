@@ -1,0 +1,12 @@
+{{define "content"}}
+<section class="card"><h1>Import dimensions into {{.D.Spec.Component.Code}} {{.D.Spec.Rev}}</h1>
+<form method="post" action="/specs/{{.D.Spec.ID}}/import" enctype="multipart/form-data">{{csrf $}}{{formerror .D.F}}
+<div class="field"><label for="file">CSV file</label><input id="file" type="file" name="file" accept=".csv,text/csv,text/plain"></div>
+{{textarea .D.F "table" "Or paste the table here"}}
+<div class="actions"><button type="submit">Import</button><a class="button ghost" href="/specs/{{.D.Spec.ID}}">Cancel</a></div>
+</form></section>
+<section class="card"><h2>Columns</h2>
+<p><code>name;unit;nominal;minus;plus;method;critical</code></p>
+<p><code>Outside length;mm;400;3;3;ISO 3394;yes</code></p>
+<p class="hint">Separate the columns with semicolons or commas. A decimal comma works only with semicolons. A dimension with the same name is replaced. If one line is wrong, nothing is imported.</p></section>
+{{end}}

@@ -1,0 +1,49 @@
+{{define "history"}}
+<section class="card no-print">
+  <h2>History</h2>
+  {{if .}}<ul class="history">{{range .}}<li><span class="hint">{{datetime .CreatedAt}}</span> <strong>{{.Actor}}</strong> {{.Action}}{{if .Detail}}: {{.Detail}}{{end}}</li>{{end}}</ul>
+  {{else}}<p class="empty">Nothing recorded yet.</p>{{end}}
+</section>
+{{end}}
+
+{{define "spectable"}}
+<div class="table-wrap"><table>
+<thead><tr><th>Revision</th><th>Component</th><th>State</th><th>Reason for the change</th><th class="num">Weight</th><th>Submitted</th><th>In force from</th></tr></thead>
+<tbody>{{range .}}<tr>
+<td><a href="/specs/{{.ID}}">{{.Component.Code}} {{.Rev}}</a></td><td>{{.Component.Name}}</td><td>{{badge .StateKind .StateText}}</td><td>{{.Change}}</td>
+<td class="num">{{printf "%.2f" .Weight}} g</td><td>{{if .SubmittedBy}}{{date .SubmittedAt}} by {{.SubmittedBy}}{{else}}–{{end}}</td><td>{{date .EffectiveFrom}}</td>
+</tr>{{else}}<tr><td colspan="7" class="empty">No revisions found.</td></tr>{{end}}</tbody></table></div>
+{{end}}
+
+{{define "sourcetable"}}
+<div class="table-wrap"><table>
+<thead><tr><th>Component</th><th>Supplier</th><th>Supplier's item</th><th>Revision in force</th><th>Status</th><th class="num">Lead time</th><th class="num">Minimum order</th><th class="num">Price per 1,000</th><th></th></tr></thead>
+<tbody>{{range .}}<tr>
+<td><a href="/components/{{.ComponentID}}">{{.Component.Label}}</a></td><td><a href="/suppliers/{{.SupplierID}}">{{.Supplier.Name}}</a></td><td>{{.ItemNumber}}</td>
+<td>{{if .Current.ID}}<a href="/specs/{{.Current.ID}}">{{.Current.Rev}}</a>{{else}}None{{end}}</td>
+<td>{{badge .StatusKind .StatusText}}{{if and .Next.ID (not .NextKnown) (eq .Status "approved")}} {{badge "info" (print .Next.Rev " not confirmed")}}{{end}}</td>
+<td class="num">{{if .LeadDays}}{{.LeadDays}} days{{else}}–{{end}}</td><td class="num">{{if .MinOrder}}{{.MinOrder}}{{else}}–{{end}}</td><td class="num">{{if .Price}}{{printf "%.2f" .Price}}{{else}}–{{end}}</td>
+<td><a href="/sources/{{.ID}}">Open</a></td>
+</tr>{{else}}<tr><td colspan="9" class="empty">No suppliers found.</td></tr>{{end}}</tbody></table></div>
+{{end}}
+
+{{define "checktable"}}
+<div class="table-wrap"><table>
+<thead><tr><th>Check</th><th>Time</th><th>Component</th><th>Revision</th><th>Supplier</th><th>Lot</th><th>Result</th><th>By</th></tr></thead>
+<tbody>{{range .}}<tr>
+<td><a href="/checks/{{.ID}}">{{.ID}}</a></td><td>{{datetime .CreatedAt}}</td><td>{{.Component.Label}}</td><td>{{.Spec.Rev}}</td><td>{{.Supplier.Name}}</td><td>{{.Lot}}</td>
+<td>{{badge .ResultKind .ResultText}}{{if .CriticalFail}} {{badge "bad" "Critical"}}{{end}}</td><td>{{.By}}</td>
+</tr>{{else}}<tr><td colspan="8" class="empty">No lot checks found.</td></tr>{{end}}</tbody></table></div>
+{{end}}
+
+{{define "componenttable"}}
+<div class="table-wrap"><table>
+<thead><tr><th>Code</th><th>Name</th><th>In force</th><th class="num">Weight</th><th>In work</th><th class="num">Suppliers ready</th><th>Status</th></tr></thead>
+<tbody>{{range .}}<tr>
+<td><a href="/components/{{.ID}}">{{.Code}}</a></td><td>{{.Name}}</td>
+<td>{{if .Current.ID}}<a href="/specs/{{.Current.ID}}">{{.Current.Rev}}</a>{{else}}–{{end}}{{if .Next.ID}} <span class="hint">{{.Next.Rev}} from {{date .Next.EffectiveFrom}}</span>{{end}}</td>
+<td class="num">{{if .Current.ID}}{{printf "%.2f" .Current.Weight}} g{{else}}–{{end}}</td>
+<td>{{if .Open.ID}}<a href="/specs/{{.Open.ID}}">{{.Open.Rev}}</a> {{badge .Open.StateKind .Open.StateText}}{{end}}</td>
+<td class="num">{{.Ready}} of {{.Sources}}</td><td>{{badge .StatusKind .StatusText}}</td>
+</tr>{{else}}<tr><td colspan="7" class="empty">No components found.</td></tr>{{end}}</tbody></table></div>
+{{end}}

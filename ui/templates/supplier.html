@@ -1,0 +1,16 @@
+{{define "content"}}{{$v := .D}}
+<div class="page-head"><h1>{{$v.Label}}{{if not $v.Active}} {{badge "muted" "Not in use"}}{{end}}</h1><div class="actions">{{if can $ "operator"}}<a class="button ghost" href="/suppliers/{{$v.ID}}/edit">Edit</a>{{end}}</div></div>
+<div class="stats">
+  <div class="stat"><strong>{{len $v.Sources}}</strong><span>components</span></div>
+  <div class="stat"><strong>{{len $v.Checks}}</strong><span>lots checked</span></div>
+  <div class="stat"><strong>{{if $v.Checks}}{{pct $v.AcceptedRate}}{{else}}–{{end}}</strong><span>accepted without concession</span></div>
+</div>
+<section class="card"><dl class="facts">
+  <dt>Production site</dt><dd>{{if $v.Site}}{{$v.Site}}{{else}}Not given{{end}}</dd>
+  <dt>Contact</dt><dd>{{$v.Contact}}{{if $v.Email}} {{$v.Email}}{{end}}{{if $v.Phone}} {{$v.Phone}}{{end}}</dd>
+  <dt>Certificate</dt><dd>{{if $v.Certificate}}{{$v.Certificate}}, valid until {{date $v.CertExpires}}{{if $v.CertExpired}} {{badge "bad" "Expired"}}{{else if $v.CertSoon}} {{badge "warn" "Expires soon"}}{{end}}{{else}}Not recorded{{end}}</dd>
+</dl></section>
+<h2>Components</h2>{{template "sourcetable" $v.Sources}}
+<h2>Lot checks</h2>{{template "checktable" $v.Checks}}
+{{template "history" $v.History}}
+{{end}}

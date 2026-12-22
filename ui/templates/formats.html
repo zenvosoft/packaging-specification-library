@@ -1,0 +1,9 @@
+{{define "content"}}
+<div class="page-head"><h1>Pack formats</h1><div class="actions">{{if can $ "operator"}}<a class="button" href="/formats/new">Add pack format</a>{{end}}</div></div>
+<form class="filters" method="get" action="/formats">{{input .D.F "q" "SKU or name" "search"}}{{checkbox .D.F "retired" "Not in use"}}<button type="submit">Show</button></form>
+<div class="table-wrap"><table>
+<thead><tr><th>SKU</th><th>Name</th><th class="num">Net content</th><th class="num">Units per case</th><th class="num">Cases per pallet</th><th class="num">Packaging per unit</th><th class="num">Packaging to product</th><th class="num">Case</th><th class="num">Pallet</th><th></th></tr></thead>
+<tbody>{{range .D.Rows}}<tr><td><a href="/formats/{{.ID}}">{{.SKU}}</a></td><td>{{.Name}}</td><td class="num">{{num .NetGrams}} g</td><td class="num">{{.UnitsPerCase}}</td><td class="num">{{.CasesPerPallet}}</td><td class="num">{{printf "%.2f" .UnitPack}} g</td><td class="num">{{pct .Ratio}}</td><td class="num">{{printf "%.2f" .CaseKg}} kg</td><td class="num">{{printf "%.0f" .GrossKg}} kg</td><td>{{if .Warnings}}{{badge "warn" "Look"}}{{end}}</td></tr>
+{{else}}<tr><td colspan="10" class="empty">No pack formats found.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+{{end}}

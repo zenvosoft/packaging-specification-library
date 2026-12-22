@@ -1,0 +1,15 @@
+{{define "content"}}{{$d := .D}}
+<section class="card"><h1>Check a lot of {{$d.Component.Label}}</h1>
+{{if not $d.Spec.ID}}<p>This component has no revision in force to check against. <a href="/components/{{$d.Component.ID}}">Back to the component</a></p>
+{{else if not $d.Suppliers}}<p>No supplier can deliver this component yet. <a href="/components/{{$d.Component.ID}}/suppliers/new">Add a supplier</a></p>
+{{else}}<p class="hint">Against <a href="/specs/{{$d.Spec.ID}}">{{$d.Spec.Rev}}</a>. Enter every measured piece and separate the values with spaces: 210.2 209.8 210.1</p>
+<form method="post" action="/components/{{$d.Component.ID}}/check">{{csrf $}}{{formerror $d.F}}
+<div class="form-grid">
+{{choose $d.F "supplier_id" "Supplier" $d.Suppliers "required"}}
+{{input $d.F "lot" "Lot" "text" "required" "maxlength=40"}}
+</div>
+<div class="readings">{{range $d.Spec.Dimensions}}{{if .Critical}}{{input $d.F ($d.Field .) (printf "%s: %v to %v %s, critical" .Name .Low .High .Unit) "text" "required" "autocomplete=off"}}{{else}}{{input $d.F ($d.Field .) (printf "%s: %v to %v %s" .Name .Low .High .Unit) "text" "autocomplete=off"}}{{end}}{{end}}</div>
+{{input $d.F "note" "Note" "text" "maxlength=300"}}
+<div class="actions"><button type="submit">Record check</button><a class="button ghost" href="/components/{{$d.Component.ID}}">Cancel</a></div>
+</form>{{end}}</section>
+{{end}}

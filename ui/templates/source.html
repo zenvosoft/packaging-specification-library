@@ -1,0 +1,39 @@
+{{define "content"}}{{$v := .D}}
+<div class="page-head"><h1>{{$v.Supplier.Name}} {{badge $v.StatusKind $v.StatusText}}</h1><div class="actions">
+  {{if can $ "operator"}}{{if and $v.Current.ID (ne $v.Status "suspended")}}<a class="button" href="/components/{{$v.ComponentID}}/check?supplier={{$v.SupplierID}}">Check a lot</a>{{end}}<a class="button ghost" href="/sources/{{$v.ID}}/edit">Edit supply data</a>{{end}}
+</div></div>
+<section class="card"><dl class="facts">
+  <dt>Component</dt><dd><a href="/components/{{$v.ComponentID}}">{{$v.Component.Label}}</a></dd>
+  <dt>Supplier</dt><dd><a href="/suppliers/{{$v.SupplierID}}">{{$v.Supplier.Label}}</a></dd>
+  <dt>Supplier's item</dt><dd>{{if $v.ItemNumber}}{{$v.ItemNumber}}{{else}}Not given{{end}}</dd>
+  <dt>Lead time</dt><dd>{{if $v.LeadDays}}{{$v.LeadDays}} days{{else}}Not given{{end}}</dd>
+  <dt>Minimum order</dt><dd>{{if $v.MinOrder}}{{$v.MinOrder}} pieces{{else}}Not given{{end}}</dd>
+  <dt>Price per 1,000</dt><dd>{{if $v.Price}}{{printf "%.2f" $v.Price}}{{else}}Not given{{end}}</dd>
+  {{if $v.Reason}}<dt>Last decision</dt><dd>{{$v.Reason}}</dd>{{end}}
+</dl></section>
+<section class="card"><h2>What is needed before you can order</h2>
+<ul class="steps">
+  <li>{{if $v.Current.ID}}{{badge "good" "Done"}} <a href="/specs/{{$v.Current.ID}}">{{$v.Current.Rev}}</a> is in force{{else}}{{badge "warn" "Open"}} A revision in force{{end}}</li>
+  <li>{{if $v.Confirmed}}{{badge "good" "Done"}}{{else}}{{badge "warn" "Open"}}{{end}} The supplier has confirmed it</li>
+  <li>{{if $v.Passed}}{{badge "good" "Done"}}{{else if eq $v.Status "approved"}}{{badge "muted" "Not yet"}}{{else}}{{badge "warn" "Open"}}{{end}} A lot was accepted against it{{if eq $v.Status "approved"}} (needed for the first approval only){{end}}</li>
+  <li>{{if eq $v.Status "approved"}}{{badge "good" "Done"}}{{else}}{{badge "warn" "Open"}}{{end}} An approver has approved the supplier</li>
+</ul>
+{{if and (eq $v.Status "trial") (can $ "supervisor")}}<form method="post" action="/sources/{{$v.ID}}/approve">{{csrf $}}<button type="submit">Approve supplier</button></form>{{end}}
+</section>
+{{if and $v.Open (can $ "operator")}}<section class="card"><h2>Record a confirmation</h2>
+<form class="inline" method="post" action="/sources/{{$v.ID}}/confirm">{{csrf $}}
+{{choose $v.F "spec_id" "Revision" $v.Open "required"}}
+<div class="field"><label for="person">Confirmed by (at the supplier)</label><input id="person" name="person" required maxlength="100"></div>
+<div class="field"><label for="date">On</label><input id="date" type="date" name="date" value="{{$v.Today}}" max="{{$v.Today}}" required></div>
+<button type="submit">Record</button></form></section>{{end}}
+{{if can $ "supervisor"}}<section class="card">{{if eq $v.Status "suspended"}}<h2>Put back on trial</h2>
+<form class="inline" method="post" action="/sources/{{$v.ID}}/reopen">{{csrf $}}<div class="field grow"><label for="reason">Reason</label><input id="reason" name="reason" required maxlength="500"></div><button type="submit">Back on trial</button></form>
+{{else}}<h2>Suspend</h2>
+<form class="inline" method="post" action="/sources/{{$v.ID}}/suspend" data-confirm="Stop using this supplier for this component?">{{csrf $}}<div class="field grow"><label for="reason">Reason</label><input id="reason" name="reason" required maxlength="500"></div><button class="danger" type="submit">Suspend</button></form>{{end}}</section>{{end}}
+<h2>Confirmations</h2>
+<div class="table-wrap"><table><thead><tr><th>Revision</th><th>Confirmed by</th><th>On</th><th>Recorded by</th></tr></thead>
+<tbody>{{range $v.Acks}}<tr><td><a href="/specs/{{.SpecID}}">{{.Spec.Rev}}</a></td><td>{{.Person}}</td><td>{{date .Date}}</td><td>{{.By}}</td></tr>{{else}}<tr><td colspan="4" class="empty">No confirmation yet.</td></tr>{{end}}</tbody></table></div>
+<h2>Lot checks</h2>
+{{template "checktable" $v.Checks}}
+{{template "history" $v.History}}
+{{end}}

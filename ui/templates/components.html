@@ -1,0 +1,14 @@
+{{define "content"}}
+<div class="page-head"><h1>Components</h1><div class="actions">
+  <a class="button ghost" href="{{.D.Export}}">Export CSV</a>{{if can $ "operator"}}<a class="button" href="/components/new">Add component</a>{{end}}
+</div></div>
+<form class="filters" method="get" action="/components">
+{{input .D.F "q" "Code, name or owner" "search"}}
+{{choose .D.F "level" "Level" .D.Levels}}
+{{choose .D.F "kind" "Kind" .D.Kinds}}
+{{choose .D.F "state" "Status" .D.States}}
+<button type="submit">Show</button><a class="button ghost" href="/components">Clear</a>
+</form>
+{{template "componenttable" .D.Rows}}
+{{pager .D.Pager}}
+{{end}}

@@ -1,0 +1,16 @@
+{{define "content"}}
+<section class="card"><h1>{{.D.Title}}</h1>
+<form method="post" action="{{.D.Action}}">{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">
+{{input .D.F "code" "Code" "text" "required" "maxlength=30"}}
+{{input .D.F "name" "Name" "text" "required" "maxlength=120"}}
+{{choose .D.F "family" "Family for reports" .D.Families "required"}}
+{{input .D.F "density" "Density, g/cm³ (for film and foil)" "number" "min=0" "max=25" "step=any"}}
+{{input .D.F "recycled" "Recycled content, %" "number" "min=0" "max=100" "step=any"}}
+{{input .D.F "mark" "Identification code on the pack" "text" "maxlength=20"}}
+</div>
+{{checkbox .D.F "active" "In use"}}
+<p class="hint">A new density applies to layers saved from now on. Weights in existing revisions do not change.</p>
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div>
+</form></section>
+{{end}}

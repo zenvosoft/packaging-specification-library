@@ -1,0 +1,23 @@
+{{define "content"}}{{$d := .D}}
+<div class="page-head"><h1>Dashboard</h1><div class="actions">
+  {{if can $ "operator"}}<a class="button" href="/components/new">Add component</a>{{end}}
+  <a class="button ghost" href="/sources">Supply status</a>
+</div></div>
+<div class="stats">
+  <div class="stat"><strong>{{$d.Components}}</strong><span>components in use</span></div>
+  <div class="stat{{if $d.NoSpec}} bad{{end}}"><strong>{{len $d.NoSpec}}</strong><span>without a revision in force</span></div>
+  <div class="stat{{if $d.NoSupplier}} bad{{end}}"><strong>{{len $d.NoSupplier}}</strong><span>without a supplier ready to deliver</span></div>
+  <div class="stat{{if $d.Single}} warn{{end}}"><strong>{{$d.Single}}</strong><span>with a single source</span></div>
+  <div class="stat{{if $d.Review}} warn{{end}}"><strong>{{len $d.Review}}</strong><span>revisions waiting for approval</span></div>
+  <div class="stat"><strong>{{$d.Drafts}}</strong><span>drafts in work</span></div>
+</div>
+{{if $d.Review}}<h2>Waiting for approval</h2>{{template "spectable" $d.Review}}{{end}}
+{{if $d.Scheduled}}<h2>Approved, not yet in force</h2>{{template "spectable" $d.Scheduled}}{{end}}
+{{if $d.Confirm}}<h2>Approved suppliers that must confirm the revision in force</h2>{{template "sourcetable" $d.Confirm}}{{end}}
+{{if $d.Tell}}<h2>Suppliers that have not confirmed the next revision</h2>{{template "sourcetable" $d.Tell}}{{end}}
+{{if $d.Rejected}}<h2>Lots rejected in the last 30 days</h2>{{template "checktable" $d.Rejected}}{{end}}
+{{if $d.NoSpec}}<h2>No revision in force</h2>{{template "componenttable" $d.NoSpec}}{{end}}
+{{if $d.NoSupplier}}<h2>No supplier ready</h2>{{template "componenttable" $d.NoSupplier}}{{end}}
+{{if $d.Certs}}<section class="card"><h2>Supplier certificates</h2><ul class="history">{{range $d.Certs}}<li><a href="/suppliers/{{.ID}}">{{.Name}}</a>: {{.Certificate}}, valid until {{date .CertExpires}} {{if .CertExpired}}{{badge "bad" "Expired"}}{{else}}{{badge "warn" "Expires soon"}}{{end}}</li>{{end}}</ul></section>{{end}}
+{{if not $d.Components}}<section class="card"><h2>Start here</h2><p>Add your <a href="/materials">materials</a> and <a href="/suppliers">suppliers</a>, then the first <a href="/components">component</a>. Each component opens with a draft of Rev 1.</p></section>{{end}}
+{{end}}

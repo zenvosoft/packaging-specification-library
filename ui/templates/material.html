@@ -1,0 +1,14 @@
+{{define "content"}}{{$v := .D}}
+<div class="page-head"><h1>{{$v.Label}}{{if not $v.Active}} {{badge "muted" "Not in use"}}{{end}}</h1><div class="actions">{{if can $ "operator"}}<a class="button ghost" href="/materials/{{$v.ID}}/edit">Edit</a>{{end}}</div></div>
+<section class="card"><dl class="facts">
+  <dt>Family</dt><dd>{{$v.FamilyName}}</dd>
+  <dt>Density</dt><dd>{{if $v.Density}}{{$v.Density}} g/cm³{{else}}Not given{{end}}</dd>
+  <dt>Recycled content</dt><dd>{{pct $v.Recycled}}</dd>
+  <dt>Mark on the pack</dt><dd>{{if $v.Mark}}{{$v.Mark}}{{else}}Not given{{end}}</dd>
+</dl></section>
+<h2>Used in</h2>
+<div class="table-wrap"><table><thead><tr><th>Component</th><th>Revision</th><th>State</th><th>Purpose</th><th class="num">Amount</th><th class="num">Weight per piece</th></tr></thead>
+<tbody>{{range $v.Uses}}<tr><td><a href="/components/{{.Component.ID}}">{{.Component.Label}}</a></td><td><a href="/specs/{{.Spec.ID}}">{{.Spec.Rev}}</a></td><td>{{badge .Spec.StateKind .Spec.StateText}}</td><td>{{.Layer.Purpose}}</td><td class="num">{{.Layer.Amount}}</td><td class="num">{{printf "%.3f" .Layer.Grams}} g</td></tr>
+{{else}}<tr><td colspan="6" class="empty">Not used in a valid revision.</td></tr>{{end}}</tbody></table></div>
+{{template "history" $v.History}}
+{{end}}

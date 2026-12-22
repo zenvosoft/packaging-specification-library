@@ -1,0 +1,10 @@
+{{define "content"}}
+<div class="page-head"><h1>Revisions</h1></div>
+<form class="filters" method="get" action="/specs">
+{{input .D.F "q" "Component, reason or drawing" "search"}}
+{{choose .D.F "state" "State" .D.States}}
+<button type="submit">Show</button><a class="button ghost" href="/specs">Clear</a>
+</form>
+{{template "spectable" .D.Rows}}
+{{pager .D.Pager}}
+{{end}}

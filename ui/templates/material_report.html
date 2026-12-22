@@ -1,0 +1,11 @@
+{{define "content"}}{{$r := .D}}
+<div class="page-head"><h1>Packaging material per year</h1><div class="actions"><a class="button ghost" href="/reports/material/export.csv">Export CSV</a></div></div>
+{{if $r.Missing}}<p class="notice">{{$r.Missing}} pack format(s) contain a component without a revision in force. The totals below are too low.</p>{{end}}
+<section class="card"><h2>{{printf "%.0f" $r.TotalKg}} kg by material</h2>{{bars $r.Points}}</section>
+<div class="table-wrap"><table>
+<thead><tr><th>SKU</th><th>Name</th><th class="num">Units per year</th><th class="num">Packaging per unit</th><th class="num">Packaging per year</th><th class="num">Packaging to product</th><th></th></tr></thead>
+<tbody>{{range $r.Rows}}<tr><td><a href="/formats/{{.ID}}">{{.SKU}}</a></td><td>{{.Name}}</td><td class="num">{{.AnnualUnits}}</td><td class="num">{{printf "%.2f" .UnitPack}} g</td><td class="num">{{printf "%.0f" .AnnualKg}} kg</td><td class="num">{{pct .Ratio}}</td><td>{{if .Missing}}{{badge "warn" "Incomplete"}}{{end}}</td></tr>
+{{else}}<tr><td colspan="7" class="empty">No pack formats in use.</td></tr>{{end}}</tbody></table></div>
+{{pager $r.Pager}}
+<p class="hint">kg per year = g per unit × units per year ÷ 1,000, for the pack formats in use and the revisions in force today. The empty pallet counts only if it is listed as a component.</p>
+{{end}}

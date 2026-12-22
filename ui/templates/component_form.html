@@ -1,0 +1,14 @@
+{{define "content"}}
+<section class="card"><h1>{{.D.Title}}</h1>
+<form method="post" action="{{.D.Action}}">{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">
+{{input .D.F "code" "Code" "text" "required" "maxlength=30"}}
+{{input .D.F "name" "Name" "text" "required" "maxlength=120"}}
+{{choose .D.F "level" "Level" .D.Levels "required"}}
+{{choose .D.F "kind" "Kind" .D.Kinds "required"}}
+{{input .D.F "owner" "Owner" "text" "maxlength=80"}}
+</div>
+{{if .D.New}}<p class="hint">Saving opens a draft of Rev 1 for the dimensions and materials.</p>{{else}}{{checkbox .D.F "active" "In use"}}<p class="hint">Clear the box to retire the component. Its revisions and checks stay readable.</p>{{end}}
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div>
+</form></section>
+{{end}}

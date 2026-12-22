@@ -1,0 +1,15 @@
+{{define "content"}}
+<section class="card"><h1>{{.D.Title}}</h1>
+{{if and .D.New (not .D.Suppliers)}}<p>Add a <a href="/suppliers/new">supplier</a> first.</p>{{else}}
+{{if not .D.New}}<p class="hint">{{.D.Source.Supplier.Label}} for {{.D.Component.Label}}</p>{{end}}
+<form method="post" action="{{.D.Action}}">{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">
+{{if .D.New}}{{choose .D.F "supplier_id" "Supplier" .D.Suppliers "required"}}{{end}}
+{{input .D.F "item_number" "Supplier's item number" "text" "maxlength=60"}}
+{{input .D.F "lead_days" "Lead time in days" "number" "min=0" "max=730"}}
+{{input .D.F "min_order" "Minimum order, pieces" "number" "min=0"}}
+{{input .D.F "price" "Price per 1,000 pieces" "number" "min=0" "step=any"}}
+</div>
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div>
+</form>{{end}}</section>
+{{end}}

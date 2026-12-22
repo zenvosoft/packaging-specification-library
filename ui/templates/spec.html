@@ -1,0 +1,77 @@
+{{define "content"}}{{$v := .D}}{{$edit := and $v.Editable (can $ "operator")}}
+<div class="page-head"><h1>{{$v.Component.Code}} {{$v.Rev}} {{badge $v.StateKind $v.StateText}}</h1><div class="actions">
+  {{if $edit}}<a class="button ghost" href="/specs/{{$v.ID}}/edit">Edit general part</a><a class="button ghost" href="/specs/{{$v.ID}}/import">Import dimensions</a>{{end}}
+  {{if $v.Others}}<a class="button ghost" href="/specs/{{$v.ID}}/compare">Compare</a>{{end}}
+  <a class="button ghost" href="/specs/{{$v.ID}}/dimensions.csv">Dimensions CSV</a>
+  <button class="ghost" type="button" data-print>Print</button>
+</div></div>
+{{if $v.Returned}}<p class="notice bad"><strong>Sent back.</strong> {{$v.Returned}}</p>{{end}}
+{{if eq $v.State "superseded"}}<p class="notice bad">This revision is no longer valid. Use the one in force.</p>{{end}}
+{{if eq $v.State "withdrawn"}}<p class="notice bad">This revision was withdrawn and must not be used.</p>{{end}}
+<div class="grid two">
+<section class="card"><dl class="facts">
+  <dt>Component</dt><dd><a href="/components/{{$v.ComponentID}}">{{$v.Component.Name}}</a></dd>
+  <dt>Reason</dt><dd>{{$v.Change}}</dd>
+  <dt>Drawing</dt><dd>{{if $v.Drawing}}{{$v.Drawing}}{{else}}Not given{{end}}</dd>
+  {{if $v.Storage}}<dt>Storage</dt><dd>{{$v.Storage}}</dd>{{end}}
+  {{if $v.ShelfMonths}}<dt>Shelf life</dt><dd>{{$v.ShelfMonths}} months</dd>{{end}}
+  {{if $v.Notes}}<dt>Notes</dt><dd class="pre">{{$v.Notes}}</dd>{{end}}
+</dl></section>
+<section class="card"><dl class="facts">
+  <dt>Weight</dt><dd><strong>{{printf "%.3f" $v.Weight}} g</strong> per piece</dd>
+  <dt>Recycled content</dt><dd>{{pct $v.Recycled}} by weight</dd>
+  <dt>Author</dt><dd>{{$v.Author}}</dd>
+  <dt>Submitted</dt><dd>{{if $v.SubmittedBy}}{{datetime $v.SubmittedAt}} by {{$v.SubmittedBy}}{{else}}Not yet{{end}}</dd>
+  <dt>Approved</dt><dd>{{if $v.ApprovedBy}}{{datetime $v.ApprovedAt}} by {{$v.ApprovedBy}}{{else}}Not yet{{end}}</dd>
+  <dt>In force from</dt><dd>{{date $v.EffectiveFrom}}</dd>
+</dl></section>
+</div>
+<h2>Dimensions and tolerances</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Dimension</th><th class="num">Nominal</th><th class="num">Tolerance</th><th class="num">Lowest</th><th class="num">Highest</th><th>Unit</th><th>Test method</th><th></th>{{if $edit}}<th></th>{{end}}</tr></thead>
+<tbody>{{range $v.Dimensions}}<tr><td>{{.Name}}</td><td class="num">{{.Nominal}}</td><td class="num nowrap">−{{.Minus}} / +{{.Plus}}</td><td class="num">{{.Low}}</td><td class="num">{{.High}}</td><td>{{.Unit}}</td><td>{{.Method}}</td><td>{{if .Critical}}{{badge "warn" "Critical"}}{{end}}</td>
+{{if $edit}}<td><form method="post" action="/specs/{{$v.ID}}/dimensions/{{.ID}}/delete">{{csrf $}}<button class="ghost" type="submit">Remove</button></form></td>{{end}}</tr>
+{{else}}<tr><td colspan="9" class="empty">No dimensions yet.</td></tr>{{end}}</tbody></table></div>
+{{if $edit}}<section class="card no-print"><h2>Add or change a dimension</h2>
+<form method="post" action="/specs/{{$v.ID}}/dimensions">{{csrf $}}
+<div class="form-grid tight">
+<div class="field"><label for="d-name">Name</label><input id="d-name" name="name" required maxlength="60" placeholder="Outside length"></div>
+<div class="field"><label for="d-nominal">Nominal value</label><input id="d-nominal" type="number" step="any" name="nominal" required></div>
+<div class="field"><label for="d-minus">Lower tolerance</label><input id="d-minus" type="number" step="any" min="0" name="minus" required></div>
+<div class="field"><label for="d-plus">Upper tolerance</label><input id="d-plus" type="number" step="any" min="0" name="plus" required></div>
+<div class="field"><label for="d-unit">Unit</label><input id="d-unit" name="unit" maxlength="12" placeholder="mm"></div>
+<div class="field"><label for="d-method">Test method</label><input id="d-method" name="method" maxlength="80"></div>
+</div>
+<label class="check"><input type="checkbox" name="critical" value="on"> Critical: must be measured on every lot, and no concession is possible</label>
+<button type="submit">Save dimension</button></form>
+<p class="hint">A name that is already in the table replaces its values.</p></section>{{end}}
+<h2>Materials, from outside to inside</h2>
+<div class="table-wrap"><table>
+<thead><tr><th class="num">Position</th><th>Material</th><th>Family</th><th>Purpose</th><th class="num">Amount</th><th class="num">Area</th><th class="num">Weight</th><th class="num">Share</th>{{if $edit}}<th></th>{{end}}</tr></thead>
+<tbody>{{range $v.Structure}}<tr><td class="num">{{.Position}}</td><td><a href="/materials/{{.MaterialID}}">{{.Material.Label}}</a>{{if .Material.Mark}} <span class="hint">{{.Material.Mark}}</span>{{end}}</td><td>{{$v.FamilyName .Material.Family}}</td><td>{{.Purpose}}</td><td class="num">{{.Amount}}</td><td class="num">{{if .Area}}{{.Area}} cm²{{else}}–{{end}}</td><td class="num">{{printf "%.3f" .Grams}} g</td><td class="num">{{pct .Share}}</td>
+{{if $edit}}<td><form method="post" action="/specs/{{$v.ID}}/layers/{{.ID}}/delete">{{csrf $}}<button class="ghost" type="submit">Remove</button></form></td>{{end}}</tr>
+{{else}}<tr><td colspan="9" class="empty">No materials yet.</td></tr>{{end}}</tbody></table></div>
+<p class="hint">Weight = g/m² × cm² ÷ 10,000 for paper and board, or µm ÷ 10,000 × cm² × density for film. Trim waste is not included.</p>
+{{if $edit}}<section class="card no-print"><h2>Add or change a material</h2>
+{{if $v.Materials}}<form method="post" action="/specs/{{$v.ID}}/layers">{{csrf $}}
+<div class="form-grid tight">
+<div class="field"><label for="l-position">Position</label><input id="l-position" type="number" name="position" min="1" max="50" value="{{$v.NextPos}}" required></div>
+<div class="field"><label for="l-material">Material</label><select id="l-material" name="material_id" required><option value="">Choose…</option>{{range $v.Materials}}<option value="{{.Value}}">{{.Label}}</option>{{end}}</select></div>
+<div class="field"><label for="l-mode">Given as</label><select id="l-mode" name="mode" required><option value="">Choose…</option>{{range $v.Modes}}<option value="{{.Value}}">{{.Label}}</option>{{end}}</select></div>
+<div class="field"><label for="l-value">Amount</label><input id="l-value" type="number" step="any" min="0.0001" name="value" required></div>
+<div class="field"><label for="l-area">Area of one piece, cm²</label><input id="l-area" type="number" step="any" min="0" name="area"></div>
+<div class="field"><label for="l-purpose">Purpose</label><input id="l-purpose" name="purpose" maxlength="60" placeholder="Outer liner"></div>
+</div>
+<button type="submit">Save material</button></form>
+<p class="hint">A position that is already in the table is replaced. The area is not needed for a weight per piece.</p>
+{{else}}<p>Add a <a href="/materials/new">material</a> to the library first.</p>{{end}}</section>{{end}}
+{{if $edit}}<section class="card no-print"><h2>Ready?</h2><form method="post" action="/specs/{{$v.ID}}/submit" data-confirm="Submit this revision? It cannot be changed while it is in review.">{{csrf $}}<button type="submit">Submit for review</button></form></section>{{end}}
+{{if and (eq $v.Status "review") (can $ "supervisor")}}<section class="card no-print"><h2>Decide</h2>
+<form class="inline" method="post" action="/specs/{{$v.ID}}/approve" data-confirm="Approve this revision? It cannot be changed afterwards.">{{csrf $}}<div class="field"><label for="effective">In force from</label><input id="effective" type="date" name="effective" value="{{$v.Today}}" min="{{$v.Today}}" required></div><button type="submit">Approve</button></form>
+<form class="inline spaced" method="post" action="/specs/{{$v.ID}}/return">{{csrf $}}<div class="field grow"><label for="return-reason">What has to change</label><input id="return-reason" name="reason" required maxlength="500"></div><button class="ghost" type="submit">Send back</button></form>
+<p class="hint">Submitted by {{$v.SubmittedBy}}. Someone else has to approve it.</p></section>{{end}}
+{{if and (or (eq $v.State "draft") (eq $v.State "review") (eq $v.State "scheduled")) (can $ "operator")}}<section class="card no-print"><h2>Withdraw</h2>
+<form class="inline" method="post" action="/specs/{{$v.ID}}/withdraw" data-confirm="Withdraw this revision for good?">{{csrf $}}<div class="field grow"><label for="withdraw-reason">Reason</label><input id="withdraw-reason" name="reason" required maxlength="500"></div><button class="danger" type="submit">Withdraw</button></form></section>{{end}}
+{{if $v.Supply}}<div class="no-print"><h2>Suppliers</h2>{{template "sourcetable" $v.Supply}}</div>{{end}}
+{{template "history" $v.History}}
+{{end}}
